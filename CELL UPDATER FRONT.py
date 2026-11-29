@@ -177,6 +177,7 @@ class Sidebar(QWidget):
 
 
 class MainWindow(QMainWindow):
+    descargas_actualizadas = Signal(str)
     def __init__(self, modo="full"):
         super().__init__()
         self.modo = modo
@@ -186,7 +187,9 @@ class MainWindow(QMainWindow):
         self.amazona = None
         self.worker = None
         self.current_section = "dashboard"
+        self.descargas_actualizadas.connect(self._set_texto_descargas)
 
+          
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground, False)
         self.resize(1150, 750)
@@ -305,6 +308,9 @@ class MainWindow(QMainWindow):
     #     if url:
     #         webbrowser.open(url)
 
+    def _set_texto_descargas(self, texto):
+       if hasattr(self, 'label_descargas'):
+           self.label_descargas.setText(texto)
     def _get_link(self, key):
         if not self.amazona or not hasattr(self.amazona, 'carpeta_user'): 
             return ""
@@ -619,6 +625,7 @@ class MainWindow(QMainWindow):
         self.label_descargas.setObjectName("label_descargas")
         telemetria_layout.addWidget(self.label_descargas)
         about_layout.addWidget(telemetria_box)
+        QTimer.singleShot(500, self.actualizar_contador_descargas_bg)
         
         # ── 5. Pie de página (Limpio, sin mención a UDO o Tesis) ──
         footer = QLabel("© 2026 SNT Kida. Todos los derechos reservados.")
@@ -920,7 +927,7 @@ class MainWindow(QMainWindow):
                     
                 #self._log_ui("✅ Sistema iniciado. Monitor de actualizaciones en segundo plano activo (cada 2h).")
                      
-                QTimer.singleShot(500, self.actualizar_contador_descargas_bg)
+                
             except Exception as e:
                 self.status_label.setText("Error al iniciar AMAZONA.")
                 if hasattr(self, 'history_text'): 
@@ -1367,21 +1374,30 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Ruta no encontrada", "No se pudo localizar la carpeta de instalación de RPCS3.")
 
     def actualizar_contador_descargas_bg(self):
+        print("🔍 DEBUG: Se llamó actualizar_contador_descargas_bg")
+        
         def fetch():
             try:
-                url = "https://api.github.com/repos/SNTKida/CELL-Updater-S3/releases"
+                url = "https://api.github.com/repos/SNTKida/CELL-UPDATER-S3/releases"
                 headers = {"Accept": "application/vnd.github.v3+json", "User-Agent": "CELL-Updater-S3/1.0"}
-                response = requests.get(url, headers=headers, timeout=5)
+                response = requests.get(url, headers=headers, timeout=10)
                 
                 if response.status_code == 200:
-                    total = sum(asset.get("download_count", 0) for release in response.json() for asset in release.get("assets", []))
-                    QTimer.singleShot(0, lambda: self.label_descargas.setText(f"{total} Descargas Globales"))
+                    total = sum(
+                        asset.get("download_count", 0)
+                        for release in response.json()
+                        for asset in release.get("assets", [])
+                    )
+                    # ✅ Usar señal (thread-safe) en lugar de QTimer
+                    self.descargas_actualizadas.emit(f"{total} Descargas Globales")
                 elif response.status_code == 404:
-                    QTimer.singleShot(0, lambda: self.label_descargas.setText("Repositorio no creado"))
+                    self.descargas_actualizadas.emit("Repositorio no encontrado")
                 else:
-                    QTimer.singleShot(0, lambda: self.label_descargas.setText("Modo Offline"))
-            except Exception:
-                QTimer.singleShot(0, lambda: self.label_descargas.setText("Error de conexión"))
+                    self.descargas_actualizadas.emit("Modo Offline")
+            except Exception as e:
+                print(f"🔍 DEBUG error: {e}")
+                self.descargas_actualizadas.emit("Error de conexión")
+        
         threading.Thread(target=fetch, daemon=True).start()
 
     def cargar_preferencia_tema(self):

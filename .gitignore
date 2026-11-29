@@ -33,6 +33,7 @@ HOJA DE RUTA (MISIONES).txt
 Recomendaciones y futuros cambios.txt
 bat maestro con 7z forzado.txt
 BUGFIXES_CELL_UPDATER_S3.py
+AMAZONA_AGENTE_IA.py
 
 # === Scripts de prueba y tests ===
 test_AMAZONA_*.py
