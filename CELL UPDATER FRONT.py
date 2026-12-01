@@ -10,7 +10,7 @@ import traceback
 import win32com.client
 import ctypes
 from datetime import datetime, timedelta
-
+from PySide6.QtCore import QThread, Signal, QTimer
 from PySide6.QtWidgets import *
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QBrush
 from PySide6.QtCore import Qt
@@ -111,6 +111,70 @@ class AmazonaWorker(QThread):
     def _manejar_progreso(self, porcentaje, mensaje):
         self.progress_updated.emit(porcentaje)
         self.status_updated.emit(mensaje)
+
+
+class UpdateWorker(QThread):
+    
+    progreso = Signal(str)
+    terminado = Signal(dict) # O el tipo de dato que devuelva tu lógica
+    error = Signal(str)
+
+    def run(self):
+        try:
+            self.progreso.emit("Conectando con el servidor remoto...")
+            # AQUÍ VA TU LÓGICA REAL DE AMAZONA/QCELL
+            # 1. Pedir versión remota
+            # 2. Comparar con local
+            # 3. Descargar y validar hash SHA-256
+            resultado = self.verificar_y_sincronizar() 
+            
+            self.terminado.emit(resultado)
+        except Exception as e:
+            self.error.emit(str(e))
+
+    def verificar_y_sincronizar(self):
+        # ... tu código de red y binarios ...
+        pass
+
+
+class CellUpdaterUI(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        # ... tu init de UI ...
+        
+        self.worker = None # Para mantener la referencia del hilo
+
+        # 1. CONFIGURAR EL TIMER (Automatización)
+        self.timer = QTimer()
+        self.timer.setInterval(3600000) # Ejemplo: 1 hora (en milisegundos)
+        self.timer.timeout.connect(self.disparar_actualizacion) # <--- LA CLAVE
+        self.timer.start()
+
+        # 2. CONFIGURAR EL BOTÓN MANUAL
+        # self.btn_buscar.clicked.connect(self.disparar_actualizacion) # <--- EL MISMO
+
+    def disparar_actualizacion(self):
+        """Esta función es el único punto de entrada, sea por timer o por botón."""
+        
+        # Evitar que se lance si ya hay uno corriendo
+        if self.worker is not None and self.worker.isRunning():
+            return 
+
+        # Crear e iniciar el hilo
+        self.worker = UpdateWorker()
+        
+        # Conectar señales para que la UI reaccione
+        self.worker.progreso.connect(self.actualizar_log_ui)
+        self.worker.terminado.connect(self.proceso_completado)
+        self.worker.error.connect(self.mostrar_error_ui)
+        
+        # Arrancar la magia
+        self.worker.start()
+
+    def proceso_completado(self, datos):
+        # Aquí es donde tu UI muestra el mensaje final de éxito
+        print(f"Actualización automatizada completada: {datos}")
+        # self.mostrar_notificacion("Sincronización exitosa")
 
 class Sidebar(QWidget):
     section_changed = Signal(str)
