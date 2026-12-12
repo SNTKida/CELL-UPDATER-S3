@@ -7,7 +7,7 @@
   <h2>Update RPCS3. Know exactly what changed.</h2>
 
   <p>
-    🇺🇸 English · <a href="README.md">Español</a>
+    <strong>🇺🇸 English</strong> · <a href="/SNTKida/CELL-UPDATER-S3/blob/master/README.md">🇪🇸 Español</a>
   </p>
 
   <hr />
