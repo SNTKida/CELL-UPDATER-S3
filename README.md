@@ -5,128 +5,143 @@
 
   <h1>CELL UPDATER-S3</h1>
 
-  <h2>Update RPCS3. Know exactly what's new.</h2>
+  <h2>Actualiza RPCS3. Entiende exactamente qué cambió.</h2>
+
+ <p>
+  <strong>🇪🇸 Español</strong> · <a href="README_EN.md">🇺🇸 English</a>
+</p>
 
   <p>
-    🇪🇸 Español
+    <strong>Gestor autónomo de actualizaciones para el emulador RPCS3, impulsado por el agente de IA AMAZONA.</strong><br/>
+    Respaldos atómicos garantizan cero pérdida de datos. El Cerebro Multi-IA traduce los cambios técnicos en resúmenes en lenguaje natural.
   </p>
 
-  <hr />
-
   <p>
-    <strong>Autonomous update manager for the RPCS3 emulator, powered by the AI agent AMAZONA.</strong><br/>
-    Atomic backups guarantee zero data loss, while the Multi-AI Brain translates every build's technical changes into natural language.
-  </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/version-v0.2.0-orange?style=flat-square" alt="Version"/>
-    <img src="https://img.shields.io/badge/status-Alpha-yellow?style=flat-square" alt="Status"/>
+    <img src="https://img.shields.io/badge/version-v0.2.3-orange?style=flat-square" alt="Version"/>
+    <img src="https://img.shields.io/badge/status-Experimental-yellow?style=flat-square" alt="Status"/>
     <img src="https://img.shields.io/badge/Python-3.14-blue?style=flat-square&logo=python&logoColor=white" alt="Python"/>
     <img src="https://img.shields.io/badge/platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"/>
     <img src="https://img.shields.io/badge/license-GPLv3-green?style=flat-square" alt="License"/>
-    <img src="https://img.shields.io/badge/model-Open%20Core-9b59b6?style=flat-square" alt="Open Core"/>
   </p>
 
   <p>
     <a href="https://github.com/SNTKida/CELL-UPDATER-S3/releases/latest">
-      <img src="https://img.shields.io/badge/⬇%20Download%20Latest%20Release-181717?style=for-the-badge&logo=github&logoColor=white" alt="Download"/>
+      <img src="https://img.shields.io/badge/⬇%20Descargar%20Última%20Versión-181717?style=for-the-badge&logo=github&logoColor=white" alt="Descargar"/>
     </a>
   </p>
 
 </div>
 
+---
 
-## About
+## ¿Qué es?
 
-**CELL UPDATER-S3** trasciende la idea de un simple instalador de actualizaciones. Es un sistema de gestión autónomo impulsado por **AMAZONA**, un agente de IA diseñado para blindar y optimizar tu experiencia de emulación en RPCS3.
+**CELL UPDATER-S3** es un sistema de gestión autónomo para el emulador RPCS3. No solo descarga actualizaciones: **AMAZONA**, el agente de IA integrado, orquesta todo el ciclo de vida.
 
-En lugar de limitarse a descargar archivos, AMAZONA orquesta todo el ciclo de vida de la actualización: monitorea tu hardware, ejecuta **respaldos atómicos** para garantizar que nunca pierdas una partida, y utiliza su **Cerebro Multi-IA** para traducir los cambios técnicos en resúmenes inteligentes, dinámicos e irrepetibles. 
-
-Más que un script, es un asistente que cobra vida en tu dashboard, saludándote y adaptándose a tu entorno para que tú solo te preocupes por jugar.
+Monitorea tu hardware, ejecuta respaldos atómicos para que nunca pierdas una partida, y traduce los cambios técnicos de cada build en resúmenes inteligentes que puedes leer en segundos.
 
 ---
 
-## Status del Proyecto
+## Estado del Proyecto
 
-Inspirado en el desarrollo transparente de grandes proyectos open-source. Estado actual de los módulos en la versión `v0.2.0`:
-
-| Módulo | Estado | Progreso |
-|--------|--------|----------|
-| Respaldo Atómico (Zero Data Loss) | ✅ Operativo | 100% |
-| Cerebro Multi-IA (Cascada) | ✅ Operativo | 100% |
-| Telemetría de Hardware (WMI/psutil) | ✅ Operativo | 100% |
-| GitHub BYOT (Bring Your Own Token) | 🚧 En desarrollo | 0% |
-| Auto-actualización de Cell Updater | 🚧 En desarrollo | 0% |
-| Soporte Multiplataforma (Linux/macOS) | 📋 Planificado | 0% |
+| Módulo | Estado |
+|--------|--------|
+| Respaldo Atómico | ✅ Operativo |
+| Cerebro Multi-IA  | ✅ Operativo |
+| Telemetría de Hardware  | ✅ Operativo |
+| Soporte Multi-idioma (EN/ES) | ✅ Operativo |
+| Auto-actualización de Cell Updater | ✅ Operativo |
+| Inicio automático con Windows | ✅ Operativo |
+| Descargas resilientes (reintentos) | ✅ Operativo |
+| Soporte Multiplataforma (Linux/macOS) | 📋 Planificado |
 
 ---
 
-##  Características Principales
+## Características
 
--  **Zero Data Loss:** Copia de seguridad atómica de `dev_hdd0` `config` `config.yml` `Guiconfig` `input_configs` `dev_flash` y `cache` antes de cada actualización.
--  **Cerebro Multi-IA:** Fallback en cascada (DeepSeek ☁️(para dev)  → Ollama 🦙(para usuarios) → Texto Crudo 📄).
--  **Segundo Plano:** Timer interno de 2h y verificación inmediata al arranque.
--  **Telemetría Real:** Monitoreo de CPU, RAM, GPU y SO en el dashboard.
--  **Saludo Dinámico Contextual:** El dashboard cobra vida saludando al usuario por su nombre, idioma y adaptando el mensaje según la hora del día (mañana, tarde, noche), creando una experiencia personalizada y cercana.
--  **Mensajes Inteligentes Irrepetibles:** AMAZONA nunca repite el mismo saludo ni el mismo resumen. Cada interacción es única, generada en tiempo real con variación contextual, evitando la sensación de "plantilla fija" y creando una experiencia conversacional viva.
--  **Privacidad:** Credenciales nunca empaquetadas. Configuración desacoplada.
+- **Zero Data Loss:** Respaldo atómico de `dev_hdd0`, `config`, `config.yml`, `GuiConfigs`, `input_configs`, `dev_flash` y `cache` antes de cada actualización.
+- **Cerebro Multi-IA:** Fallback en cascada → DeepSeek ☁️ → Ollama 🦙 → Texto Crudo 📄.
+- **Multi-idioma:** Interfaz completa en español e inglés, con preferencia persistente.
+- **Badge de actualización:** Indicador visual rojo (!) cuando hay una nueva versión de CELL Updater disponible.
+- **Segundo Plano:** Verificación automática cada 2 horas.
+- **Telemetría Real:** CPU, RAM, GPU y SO en el dashboard, en tu idioma.
+- **Saludo Dinámico:** El dashboard te saluda por tu nombre y se adapta a la hora del día.
+- **Inicio con Windows:** Opción de arrancar minimizado en la bandeja del sistema.
+- **Descargas Resilientes:** Reintentos automáticos ante conexiones inestables.
+- **Privacidad:** Credenciales nunca empaquetadas. Configuración desacoplada.
 
-## Requisitos Previos
+---
 
-Antes de ejecutar CELL UPDATER-S3, asegúrate de cumplir con lo siguiente:
+## Requisitos
 
 ### 1. RPCS3 Instalado
-El programa necesita encontrar tu emulador RPCS3. Debes tenerlo instalado y **al menos haberlo ejecutado una vez** para que genere su estructura de carpetas base.
+Debes tener RPCS3 instalado y **al menos haberlo ejecutado una vez** para que genere su estructura de carpetas.
 - **Descarga oficial:** [rpcs3.net](https://rpcs3.net/download)
-- **Ubicación recomendada:** `C:\Emulators\RPCS3\` (o cualquier ruta, recomiendo en documentos **sin caracteres especiales ni espacios**).
-- **Importante:** El programa buscará automáticamente la carpeta `dev_hdd0` dentro del directorio de RPCS3.
+- **Ubicación recomendada:** `C:\Emulators\RPCS3\` (sin caracteres especiales ni espacios).
 
 ### 2. Ollama
-Para usar el resumen inteligente de cambios con IA local (sin costos de API):
-- Instala [Ollama](https://ollama.com) desde su página oficial.
-- Abre tu terminal y ejecuta: `ollama pull phi3`
-- Asegúrate de que el servicio esté corriendo (ícono en la bandeja del sistema).
----
-
-##  Ecosistema de IA
-
-El proyecto implementa un sistema multi-agente para el procesamiento de datos:
-
-- **AMAZONA** 🤖 — Agente principal. Genera resúmenes de changelog, gestiona procesos de automatizacion de actualizaciones, reconoce al usuario y monitorea la integridad del sistema en tiempo real.
-- **CELL Updater** ⚙️ — Asistente técnico. Valida configuraciones, gestiona respaldos y supervisa el ciclo de vida del binario.
+Para resúmenes con IA local, sin costos de API:
+- Instala [Ollama](https://ollama.com).
+- Ejecuta en terminal: `ollama pull phi3`
+- Asegúrate de que el servicio esté corriendo.
 
 ---
 
 ## Instalación
 
-### Paso 1: Descargar el binario
-1. Ve a la página de [Releases](https://github.com/SNTKida/CELL-Updater-S3/releases).
-2. Descarga el archivo más reciente.
-3. **No ejecutes el `.exe` directamente desde el `.zip`.** Extrae todo el contenido primero (recomiendo crear un acceso directo en escritorio).
-
-### Paso 2: Extraer en una ubicación permanente
-1. Crea una carpeta en tu PC, por ejemplo: `C:\Tools\CELL-Updater\`
-2. Extrae el contenido del `.zip` dentro de esa carpeta.
+1. Ve a [Releases](https://github.com/SNTKida/CELL-UPDATER-S3/releases).
+2. Descarga el `.exe` más reciente desde **Assets**.
+3. Colócalo en una carpeta permanente (ej: `C:\Tools\CELL-Updater\`).
+4. Ejecuta el `.exe`. En el primer uso te pedirá tu nombre e idioma.
+5. (Opcional) Activa "Iniciar con Windows" en Configuración.
 
 ---
 
-## Ubicación de Archivos y Configuración
+## Ubicación de Archivos
 
-CELL UPDATER-S3 es transparente sobre dónde guarda tu información. Todos los archivos de usuario se almacenan en una carpeta dedicada llamada CellUpdaterS3 en Appdata, ahi dentro guardara registros de usuario e historial de actualizaciones, ambos en formato Json.
+Toda la información de usuario se guarda en `%APPDATA%\Cell Updater-S3\User\`:
 
-Dentro de esta carpeta encontrarás:
+| Archivo | Descripción |
+|---------|-------------|
+| `user.json` | Tu configuración: nombre, idioma, tema. |
+| `historial_actualizaciones.json` | Historial de actualizaciones con fechas y resúmenes. |
+| `TempUpdate7z\` | Respaldos atómicos temporales (se eliminan solos). |
+| `TempUpdate7zApp\` | Carpeta usada para actualizaciones internas de la app (se elimina sola igual que la anterior). |
+> **Nota:** `%APPDATA%` está oculta por defecto. Accede con `Win + R` → `%APPDATA%\Cell Updater-S3\User\`.
 
-| Archivo/Carpeta | Descripción |
-|-----------------|-------------|
-| `user.json` | Tu configuración personal: nombre e idioma. |
-| `historial_de_actualizaciones` | Historial de logs del sistema (útil para diagnosticar problemas). |
-| `TempUpdate7z` | Respaldos atómicos de tus datos de RPCS3 (generados antes de cada actualización y se borran automaticamente una vez termine la actualizacion, protegiendo los datos mas importantes). |
+---
 
-> **Nota:** La carpeta `AppData` está oculta por defecto en Windows. Puedes acceder rápidamente presionando `Win + R` y escribiendo `%LOCALAPPDATA%\CELL-Updater-S3`.
+## Ecosistema de IA
 
-##  Nota de Versión y Desarrollo
+- **AMAZONA** 🤖 — Agente principal. Genera resúmenes de changelog, gestiona actualizaciones, reconoce al usuario y monitorea el sistema.
+- **CELL Updater** ⚙️ — Interfaz gráfica. Valida configuraciones, gestiona respaldos y supervisa el ciclo de vida del binario.
 
-**CELL UPDATER-S3** es un proyecto en evolución continua. La versión actual (`v0.2.0 Alpha`) representa el núcleo funcional del sistema, pero el roadmap incluye características avanzadas como la auto-actualización del propio gestor y soporte multiplataforma. 
+---
+
+## Soporte y Donaciones
+
+Este proyecto es **gratuito y de código abierto**. Si te resulta útil, considera apoyar su desarrollo:
+
+- 💳 **PayPal:** (https://paypal.me/SNTKida)](https://paypal.me/SNTKida)
+- 💰 **USDT (TRC-20):** `TSArnmgzJjPC94G6WqcPVmdvnao9jp5Lwn`
+- ⭐ **Dale estrella al repo**, Ayuda con la visibilidad.
+- 🐛 **Reporta bugs**, Abre un issue en GitHub.
+
+---
+
+## Contacto
+
+- **GitHub:** [SNTKida](https://github.com/SNTKida)
+- **Patreon:** [patreon.com/c/SNTKida](https://www.patreon.com/c/SNTKida)
+- **LinkedIn:** [Pedro Alejandro Rengel Torres](https://www.linkedin.com/in/pedro-alejandro-rengel-torres-50240936b/)
+
+---
+
+## Licencia
+
+© 2026 SNT Kida. Todos los derechos reservados.
+
+Proyecto desarrollado como parte de una tesis académica en la Universidad de Oriente, Venezuela. CELL UPDATER-S3 no está afiliado al equipo de RPCS3.
 
 Si encuentras un error o tienes una sugerencia, no dudes en abrir un *Issue* en este repositorio. Tu feedback es vital para las próximas iteraciones.
 
