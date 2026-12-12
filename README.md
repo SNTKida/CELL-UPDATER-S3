@@ -81,7 +81,7 @@ Debes tener RPCS3 instalado y **al menos haberlo ejecutado una vez** para que ge
 - **Descarga oficial:** [rpcs3.net](https://rpcs3.net/download)
 - **Ubicación recomendada:** `C:\Emulators\RPCS3\` (sin caracteres especiales ni espacios).
 
-### 2. Ollama (opcional)
+### 2. Ollama
 Para resúmenes con IA local, sin costos de API:
 - Instala [Ollama](https://ollama.com).
 - Ejecuta en terminal: `ollama pull phi3`
