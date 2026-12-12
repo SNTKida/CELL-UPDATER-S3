@@ -10,12 +10,75 @@ import traceback
 import win32com.client
 import ctypes
 from datetime import datetime, timedelta
-from PySide6.QtCore import QThread, Signal, QTimer
+from PySide6.QtCore import QThread, Signal, QTimer, Qt
 from PySide6.QtWidgets import *
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QBrush
 from PySide6.QtCore import Qt
 from PySide6.QtCore import *
 from PySide6.QtGui import *
+
+TR = {
+    "es": {
+        "dashboard_title": "Dashboard / Overview",
+        "welcome_title": "Bienvenido al Sistema",
+        "btn_update": "Buscar e Instalar Actualizaciones",
+        "msg_waiting": "Esperando datos del sistema...",
+        "sidebar_dashboard": "Dashboard",
+        "sidebar_hardware": "Hardware",
+        "sidebar_history": "Historial",
+        "sidebar_config": "Configuración",
+        "sidebar_about": "Acerca de",
+        "lang_label": "Idioma:",
+        "version_local_title": "VERSIÓN LOCAL",
+        "version_remote_title": "VERSIÓN REMOTA",
+        "ia_card_title": "MENSAJE INTELIGENTE DE AMAZONA",
+        "update_section_title": "Gestión de Actualizaciones",
+        "update_section_desc": "Verifica e instala la última versión estable del emulador RPCS3.",
+        "status_active": "Sistema Activo",
+        "hardware_title": "Información del Hardware",
+        "history_title": "Historial de Actividad",
+        "config_appearance_title": "Apariencia",
+        "config_theme_label": "Tema Visual:",
+        "config_system_title": "Sistema",
+        "config_auto_start": "Iniciar CELL Updater automáticamente con Windows",
+        "config_actions_title": "Acciones Rápidas",
+        "config_open_folder": "Abrir Carpeta de RPCS3",
+        "about_title": "CELL Updater-S3",
+        "about_author": "Sistema creado por SNTKida",
+        "about_telemetry_title": "TELEMETRÍA GLOBAL (GITHUB API)",
+        "about_footer": "© 2026 SNT Kida. Todos los derechos reservados."
+    },
+    "en": {
+        "dashboard_title": "Dashboard / Overview",
+        "welcome_title": "Welcome to the System",
+        "btn_update": "Search and Install Updates",
+        "msg_waiting": "Waiting for system data...",
+        "sidebar_dashboard": "Dashboard",
+        "sidebar_hardware": "Hardware",
+        "sidebar_history": "History",
+        "sidebar_config": "Settings",
+        "sidebar_about": "About",
+        "lang_label": "Language:",
+        "version_local_title": "LOCAL VERSION",
+        "version_remote_title": "REMOTE VERSION",
+        "ia_card_title": "AMAZONA INTELLIGENT MESSAGE",
+        "update_section_title": "Update Management",
+        "update_section_desc": "Check and install the latest stable version of RPCS3 emulator.",
+        "status_active": "System Active",
+        "hardware_title": "Hardware Information",
+        "history_title": "Activity History",
+        "config_appearance_title": "Appearance",
+        "config_theme_label": "Visual Theme:",
+        "config_system_title": "System",
+        "config_auto_start": "Start CELL Updater automatically with Windows",
+        "config_actions_title": "Quick Actions",
+        "config_open_folder": "Open RPCS3 Folder",
+        "about_title": "CELL Updater-S3",
+        "about_author": "System created by SNTKida",
+        "about_telemetry_title": "GLOBAL TELEMETRY (GITHUB API)",
+        "about_footer": "© 2026 SNT Kida. All rights reserved."
+    }
+}
 
 def get_resource_path(relative_path):
     """Obtiene la ruta absoluta al recurso. Funciona en VS Code y en Nuitka --onefile"""
@@ -137,49 +200,106 @@ class UpdateWorker(QThread):
         pass
 
 
-class CellUpdaterUI(QMainWindow):
-    def __init__(self):
-        super().__init__()
-        # ... tu init de UI ...
+# class CellUpdaterUI(QMainWindow):
+#     def __init__(self, amazona):  # ← Recibe amazona
+#         super().__init__()
+#         self.amazona = amazona  # ← Guarda la referencia
+#         self.worker = None
         
-        self.worker = None # Para mantener la referencia del hilo
-
-        # 1. CONFIGURAR EL TIMER (Automatización)
-        self.timer = QTimer()
-        self.timer.setInterval(3600000) # Ejemplo: 1 hora (en milisegundos)
-        self.timer.timeout.connect(self.disparar_actualizacion) # <--- LA CLAVE
-        self.timer.start()
-
-        # 2. CONFIGURAR EL BOTÓN MANUAL
-        # self.btn_buscar.clicked.connect(self.disparar_actualizacion) # <--- EL MISMO
-
-    def disparar_actualizacion(self):
-        """Esta función es el único punto de entrada, sea por timer o por botón."""
+#         # ... tu código de creación de UI ...
         
-        # Evitar que se lance si ya hay uno corriendo
-        if self.worker is not None and self.worker.isRunning():
-            return 
-
-        # Crear e iniciar el hilo
-        self.worker = UpdateWorker()
+#         # Crear el Sidebar pasándole amazona
+#         self.sidebar = Sidebar(amazona=self.amazona)
         
-        # Conectar señales para que la UI reaccione
-        self.worker.progreso.connect(self.actualizar_log_ui)
-        self.worker.terminado.connect(self.proceso_completado)
-        self.worker.error.connect(self.mostrar_error_ui)
+#         # Conectar la señal del idioma
+#         self.sidebar.idioma_cambiado.connect(self.procesar_cambio_de_idioma)
         
-        # Arrancar la magia
-        self.worker.start()
+#         # Aplicar idioma al iniciar
+#         self.aplicar_idioma()
+        
+#         # Configurar el timer
+#         self.timer = QTimer()
+#         self.timer.setInterval(3600000)
+#         self.timer.timeout.connect(self.disparar_actualizacion)
+#         self.timer.start()
 
-    def proceso_completado(self, datos):
-        # Aquí es donde tu UI muestra el mensaje final de éxito
-        print(f"Actualización automatizada completada: {datos}")
-        # self.mostrar_notificacion("Sincronización exitosa")
+#     def procesar_cambio_de_idioma(self, nuevo_idioma):
+#         """Recibe la señal del Sidebar y actualiza AMAZONA + UI."""
+#         self.amazona.idioma = nuevo_idioma  # ← Actualizar directamente en AMAZONA
+        
+#         # Guardar en el JSON (si tienes una función para eso)
+#         if hasattr(self.amazona, 'guardar_configuracion'):
+#             self.amazona.guardar_configuracion()
+#         else:
+#             # Guardado manual si no existe la función
+#             try:
+#                 with open(self.amazona.archivo_memoria, 'r', encoding='utf-8') as f:
+#                     config = json.load(f)
+#                 config["idioma"] = nuevo_idioma
+#                 with open(self.amazona.archivo_memoria, 'w', encoding='utf-8') as f:
+#                     json.dump(config, f, indent=4, ensure_ascii=False)
+#             except Exception as e:
+#                 print(f"⚠️ Error guardando idioma: {e}")
+        
+#         # Refrescar la UI
+#         self.aplicar_idioma()
+
+#     def aplicar_idioma(self):
+#         """Actualiza todos los textos de la UI según el idioma guardado."""
+#         idioma = self.amazona.idioma  # ← Leer directamente de AMAZONA
+#         textos = TR.get(idioma, TR["es"])
+
+#         # Aplicar a los widgets (ajusta los nombres si son diferentes)
+#         if hasattr(self, 'label_titulo_dashboard'):
+#             self.label_titulo_dashboard.setText(textos["dashboard_title"])
+#         if hasattr(self, 'label_bienvenida'):
+#             self.label_bienvenida.setText(textos["welcome_title"])
+#         if hasattr(self, 'boton_buscar_actualizaciones'):
+#             self.boton_buscar_actualizaciones.setText(textos["btn_update"])
+#         if hasattr(self, 'label_mensaje_amazona'):
+#             self.label_mensaje_amazona.setText(textos["msg_waiting"])
+        
+#         # Actualizar botones del Sidebar
+#         if hasattr(self, 'sidebar'):
+#             for section_id, key in [("dashboard", "sidebar_dashboard"), 
+#                                      ("hardware", "sidebar_hardware"),
+#                                      ("historial", "sidebar_history"),
+#                                      ("config", "sidebar_config"),
+#                                      ("about", "sidebar_about")]:
+#                     if section_id in self.sidebar.nav_buttons:
+#                         self.sidebar.nav_buttons[section_id].setText(textos[key])
+
+#     def disparar_actualizacion(self):
+#         """Esta función es el único punto de entrada, sea por timer o por botón."""
+        
+#         # Evitar que se lance si ya hay uno corriendo
+#         if self.worker is not None and self.worker.isRunning():
+#             return 
+
+#         # Crear e iniciar el hilo
+#         self.worker = UpdateWorker()
+        
+#         # Conectar señales para que la UI reaccione
+#         self.worker.progreso.connect(self.actualizar_log_ui)
+#         self.worker.terminado.connect(self.proceso_completado)
+#         self.worker.error.connect(self.mostrar_error_ui)
+        
+#         # Arrancar la magia
+#         self.worker.start()
+
+    # def proceso_completado(self, datos):
+    #     # Aquí es donde tu UI muestra el mensaje final de éxito
+    #     print(f"Actualización automatizada completada: {datos}")
+    #     # self.mostrar_notificacion("Sincronización exitosa")
 
 class Sidebar(QWidget):
     section_changed = Signal(str)
-    def __init__(self, parent=None):
+    idioma_cambiado = Signal(str)
+    badge_clickeado = Signal()
+    
+    def __init__(self, amazona=None, parent=None):
         super().__init__(parent)
+        self.amazona = amazona
         self.setFixedWidth(240)
         self.setObjectName("sidebar")
         layout = QVBoxLayout(self)
@@ -215,9 +335,38 @@ class Sidebar(QWidget):
             self.nav_buttons[section_id] = btn
             layout.addWidget(btn)
             
+        # Badge de actualización (Punto rojo)
+        self.badge_label = QLabel("!")
+        self.badge_label.setStyleSheet("""
+            QLabel { background-color: #f85149; color: white; font-weight: bold; 
+                     font-size: 10px; border-radius: 8px; padding: 2px 6px; margin-left: 10px; }
+        """)
+        self.badge_label.hide()
+        self.badge_label.setCursor(Qt.PointingHandCursor)
+        self.badge_label.setToolTip("Hay una nueva versión de la APP disponible")
+        self.badge_label.mousePressEvent = lambda event: self.badge_clickeado.emit()
+        layout.addWidget(self.badge_label)
+            
         layout.addStretch()
         
-        info_label = QLabel("v0.2.0 Alpha\nBy SNTKida")
+        # Switch de Idioma
+        idioma_label = QLabel("Idioma / Language:")
+        idioma_label.setStyleSheet("font-size: 10px; color: #8b949e; padding: 10px 20px 0 20px;")
+        layout.addWidget(idioma_label)
+        
+        self.combo_idioma = QComboBox()
+        self.combo_idioma.addItems(["Español", "English"])
+        self.combo_idioma.setStyleSheet("margin: 5px 20px 10px 20px; padding: 5px;")
+        
+        if self.amazona:
+            idioma_actual = getattr(self.amazona, 'idioma', 'es')
+            index = 0 if idioma_actual == 'es' else 1
+            self.combo_idioma.setCurrentIndex(index)
+            
+        self.combo_idioma.currentTextChanged.connect(self.cambiar_idioma)
+        layout.addWidget(self.combo_idioma)
+        
+        info_label = QLabel("v0.2.3\nBy SNTKida")
         info_label.setObjectName("sidebar_info")
         info_label.setAlignment(Qt.AlignCenter)
         info_label.setStyleSheet("font-size: 10px; color: #8b949e; padding: 20px; border-top: 1px solid #30363d;")
@@ -228,8 +377,12 @@ class Sidebar(QWidget):
             btn.setChecked(btn_id == section_id)
         self.section_changed.emit(section_id)
 
+    def cambiar_idioma(self, texto_seleccionado):
+        nuevo_idioma = "es" if texto_seleccionado == "Español" else "en"
+        self.idioma_cambiado.emit(nuevo_idioma)
+
+    @staticmethod
     def crear_icono_con_badge(icono_base: QIcon, color_badge=QColor(255, 0, 0), tamano_badge=10) -> QIcon:
-        """Crea un ícono con un círculo rojo (badge) en la esquina superior derecha"""
         pixmap = icono_base.pixmap(32, 32)
         painter = QPainter(pixmap)
         painter.setRenderHint(QPainter.Antialiasing)
@@ -238,7 +391,6 @@ class Sidebar(QWidget):
         painter.drawEllipse(pixmap.width() - tamano_badge - 2, 2, tamano_badge, tamano_badge)
         painter.end()
         return QIcon(pixmap)
-
 
 class MainWindow(QMainWindow):
     descargas_actualizadas = Signal(str)
@@ -281,6 +433,8 @@ class MainWindow(QMainWindow):
         main_layout.setSpacing(0)
 
         self.sidebar = Sidebar()
+        self.sidebar.idioma_cambiado.connect(self.cambiar_idioma_ui)
+        self.sidebar.badge_clickeado.connect(self.mostrar_ventana_changelog)
         self.sidebar.section_changed.connect(self.switch_section)
         main_layout.addWidget(self.sidebar)
 
@@ -352,7 +506,7 @@ class MainWindow(QMainWindow):
         self.setup_tray()
         
         if "--start-minimized" in sys.argv:
-            self.hide()
+            QTimer.singleShot(2000, self.hide)
         else:
             self.show()
 
@@ -400,9 +554,9 @@ class MainWindow(QMainWindow):
         welcome_layout = QVBoxLayout(welcome_card)
         welcome_layout.setContentsMargins(30, 20, 30, 20)
         
-        welcome_title = QLabel("Bienvenido al Sistema")
-        welcome_title.setObjectName("welcome_title")
-        welcome_layout.addWidget(welcome_title)
+        self.welcome_title_label = QLabel("Bienvenido al Sistema")
+        self.welcome_title_label.setObjectName("welcome_title")
+        welcome_layout.addWidget(self.welcome_title_label)
         
         self.welcome_label = QLabel("Inicializando componentes...")
         self.welcome_label.setObjectName("welcome_text")
@@ -425,9 +579,9 @@ class MainWindow(QMainWindow):
         ia_layout = QVBoxLayout(ia_card)
         ia_layout.setContentsMargins(35, 25, 35, 25)
         
-        ia_title = QLabel("MENSAJE INTELIGENTE DE AMAZONA")
-        ia_title.setObjectName("ia_card_title")
-        ia_layout.addWidget(ia_title)
+        self.ia_card_title_label = QLabel("MENSAJE INTELIGENTE DE AMAZONA")
+        self.ia_card_title_label.setObjectName("ia_card_title")
+        ia_layout.addWidget(self.ia_card_title_label)
         
         self.ia_message_label = QLabel("Esperando datos del sistema...")
         self.ia_message_label.setObjectName("ia_message_display")
@@ -441,13 +595,13 @@ class MainWindow(QMainWindow):
         update_layout = QVBoxLayout(update_section)
         update_layout.setContentsMargins(30, 25, 30, 25)
         
-        update_title = QLabel("Gestión de Actualizaciones")
-        update_title.setObjectName("update_title")
-        update_layout.addWidget(update_title)
+        self.update_title_label = QLabel("Gestión de Actualizaciones")
+        self.update_title_label.setObjectName("update_title")
+        update_layout.addWidget(self.update_title_label)
         
-        update_desc = QLabel("Verifica e instala la última versión estable del emulador RPCS3.")
-        update_desc.setObjectName("update_desc")
-        update_layout.addWidget(update_desc)
+        self.update_desc_label = QLabel("Verifica e instala la última versión estable del emulador RPCS3.")
+        self.update_desc_label.setObjectName("update_desc")
+        update_layout.addWidget(self.update_desc_label)
         
         self.btn_update = QPushButton("Buscar e Instalar Actualizaciones")
         self.btn_update.setObjectName("update_btn")
@@ -477,7 +631,7 @@ class MainWindow(QMainWindow):
         layout.setSpacing(8)
         
         title_label = QLabel(title.upper())
-        title_label.setObjectName("card_title")
+        title_label.setObjectName(f"card_title_{obj_name}")
         layout.addWidget(title_label)
         
         val_label = QLabel(value)
@@ -498,9 +652,9 @@ class MainWindow(QMainWindow):
         hw_layout = QVBoxLayout(hw_section)
         hw_layout.setContentsMargins(30, 25, 30, 25)
         
-        hw_title = QLabel("Información del Hardware")
-        hw_title.setObjectName("section_title")
-        hw_layout.addWidget(hw_title)
+        self.hw_title_label = QLabel("Información del Hardware")
+        self.hw_title_label.setObjectName("section_title_hardware")
+        hw_layout.addWidget(self.hw_title_label)
         
         self.label_hardware = QLabel("Cargando información del sistema...")
         self.label_hardware.setObjectName("hardware_display")
@@ -510,6 +664,35 @@ class MainWindow(QMainWindow):
         layout.addWidget(hw_section)
         layout.addStretch()
         return page
+
+    def actualizar_tarjetas_hardware(self, datos):
+        hw_label = self.findChild(QLabel, "hardware_display")
+        if not hw_label or not self.amazona: return
+
+        idioma = getattr(self.amazona, 'idioma', 'es')
+        no_detectada = 'No detectada' if idioma == 'es' else 'Not detected'
+        desconocido = 'Desconocido' if idioma == 'es' else 'Unknown'
+
+        gpu_texto = datos.get('gpu', no_detectada)
+        if datos.get('igpu') and datos['igpu'] != no_detectada:
+            gpu_texto += f" + iGPU: {datos['igpu']}"
+
+        if idioma == 'en':
+            hw_label.setText(
+                f"Processor: {datos.get('cpu', desconocido)}\n"
+                f"RAM: {datos.get('ram_total', '0.0')} GB ({datos.get('ram_uso', '0')}% in use)\n"
+                f"Dedicated GPU: {gpu_texto}\n"
+                f"Storage: {datos.get('almacenamiento_usado', '0.0')} GB used / {datos.get('almacenamiento_total', '0.0')} GB total\n"
+                f"OS: {datos.get('so', desconocido)}"
+            )
+        else:
+            hw_label.setText(
+                f"Procesador: {datos.get('cpu', desconocido)}\n"
+                f"RAM: {datos.get('ram_total', '0.0')} GB ({datos.get('ram_uso', '0')}% en uso)\n"
+                f"GPU Dedicada: {gpu_texto}\n"
+                f"Almacenamiento: {datos.get('almacenamiento_usado', '0.0')} GB usados / {datos.get('almacenamiento_total', '0.0')} GB totales\n"
+                f"Sistema Operativo: {datos.get('so', desconocido)}"
+            )
 
     def create_history_page(self):
         page = QWidget()
@@ -522,9 +705,9 @@ class MainWindow(QMainWindow):
         hist_layout = QVBoxLayout(hist_section)
         hist_layout.setContentsMargins(30, 30, 30, 30)
         
-        hist_title = QLabel("Historial de Actividad")
-        hist_title.setObjectName("section_title")
-        hist_layout.addWidget(hist_title)
+        self.hist_title_label = QLabel("Historial de Actividad")
+        self.hist_title_label.setObjectName("section_title_history")
+        hist_layout.addWidget(self.hist_title_label)
         
         self.history_text = QTextEdit()
         self.history_text.document().setMaximumBlockCount(100)
@@ -547,12 +730,14 @@ class MainWindow(QMainWindow):
         theme_layout = QVBoxLayout(theme_section)
         theme_layout.setContentsMargins(30, 25, 30, 25)
         
-        theme_title = QLabel("Apariencia")
-        theme_title.setObjectName("section_title")
-        theme_layout.addWidget(theme_title)
+        self.theme_title_label = QLabel("Apariencia")
+        self.theme_title_label.setObjectName("section_title_appearance")
+        theme_layout.addWidget(self.theme_title_label)
         
         skin_layout = QHBoxLayout()
-        skin_layout.addWidget(QLabel("Tema Visual:"))
+        self.theme_label = QLabel("Tema Visual:")
+        self.theme_label.setObjectName("theme_label")
+        skin_layout.addWidget(self.theme_label)
         self.skin_combo = QComboBox()
         self.skin_combo.addItems(list(SKINS.keys()))
         self.skin_combo.setMinimumWidth(200)
@@ -569,11 +754,12 @@ class MainWindow(QMainWindow):
         startup_layout = QVBoxLayout(startup_section)
         startup_layout.setContentsMargins(30, 25, 30, 25)
         
-        startup_title = QLabel("Sistema")
-        startup_title.setObjectName("section_title")
-        startup_layout.addWidget(startup_title)
+        self.system_title_label = QLabel("Sistema")
+        self.system_title_label.setObjectName("section_title_system")
+        startup_layout.addWidget(self.system_title_label)
         
         self.chk_auto_start = QCheckBox("Iniciar CELL Updater automáticamente con Windows")
+        self.chk_auto_start.setObjectName("chk_auto_start")
         self.chk_auto_start.setObjectName("toggle_switch")
         self.chk_auto_start.setCursor(Qt.PointingHandCursor)
         startup_layout.addWidget(self.chk_auto_start)
@@ -607,9 +793,9 @@ class MainWindow(QMainWindow):
         actions_layout = QVBoxLayout(actions_section)
         actions_layout.setContentsMargins(30, 25, 30, 25)
         
-        actions_title = QLabel("Acciones Rápidas")
-        actions_title.setObjectName("section_title")
-        actions_layout.addWidget(actions_title)
+        self.actions_title_label = QLabel("Acciones Rápidas")
+        self.actions_title_label.setObjectName("section_title_actions")
+        actions_layout.addWidget(self.actions_title_label)
         
         self.btn_open_folder = QPushButton("Abrir Carpeta de RPCS3")
         self.btn_open_folder.setObjectName("secondary_btn")
@@ -638,21 +824,22 @@ class MainWindow(QMainWindow):
         
         # ── 1. Header: Título + Versión ──
         header_layout = QHBoxLayout()
-        titulo = QLabel("CELL Updater-S3")
-        titulo.setObjectName("about_title")
-        header_layout.addWidget(titulo)
+        self.about_title_label = QLabel("CELL Updater-S3")
+        self.about_title_label.setObjectName("about_title")
+        header_layout.addWidget(self.about_title_label)
         
-        version_badge = QLabel("v0.2.0 Alpha")
+        version_badge = QLabel("v0.2.3")
         version_badge.setObjectName("version_badge")
         header_layout.addWidget(version_badge)
         header_layout.addStretch()
         about_layout.addLayout(header_layout)
         
         # ── 2. Autoría (Marca SNT Kida) ──
-        autor = QLabel("Sistema creado por SNTKida")
-        autor.setObjectName("about_text")
-        autor.setAlignment(Qt.AlignCenter)
-        about_layout.addWidget(autor)
+        self.about_author_label = QLabel("Sistema creado por SNTKida")
+        self.about_author_label.setObjectName("about_text")
+        
+        self.about_author_label.setAlignment(Qt.AlignCenter)
+        about_layout.addWidget(self.about_author_label)
         
         # ── 3. Botones de Redes Sociales (Funcionales y con tus enlaces reales) ──
         enlaces_reales = {
@@ -680,28 +867,151 @@ class MainWindow(QMainWindow):
         telemetria_layout = QVBoxLayout(telemetria_box)
         telemetria_layout.setContentsMargins(20, 20, 20, 20)
         
-        telemetria_title = QLabel("TELEMETRÍA GLOBAL (GITHUB API)")
-        telemetria_title.setObjectName("card_title")
-        telemetria_layout.addWidget(telemetria_title)
+        self.telemetry_title_label = QLabel("TELEMETRÍA GLOBAL (GITHUB API)")
+        self.telemetry_title_label.setObjectName("card_title_telemetry")
+        telemetria_layout.addWidget(self.telemetry_title_label)
         
-        # Si el repo es privado, esto no funcionará. Lo dejamos así o puedes cambiar el texto.
         self.label_descargas = QLabel("Consultando servidor...")
         self.label_descargas.setObjectName("label_descargas")
         telemetria_layout.addWidget(self.label_descargas)
         about_layout.addWidget(telemetria_box)
         QTimer.singleShot(500, self.actualizar_contador_descargas_bg)
-        
-        # ── 5. Pie de página (Limpio, sin mención a UDO o Tesis) ──
-        footer = QLabel("© 2026 SNT Kida. Todos los derechos reservados.")
-        footer.setObjectName("disclaimer")
-        footer.setAlignment(Qt.AlignCenter)
-        footer.setWordWrap(True)
-        footer.setStyleSheet("font-size: 13px; padding: 20px; margin-top: 20px;")
-        about_layout.addWidget(footer)
-        
+        # ── FIN Telemetría ──
+
         layout.addWidget(about_section)
         layout.addStretch()
         return page
+
+    def cambiar_idioma_ui(self, nuevo_idioma):
+        """Recibe la señal del Sidebar, guarda en AMAZONA y actualiza la UI."""
+        if self.amazona:
+            self.amazona.idioma = nuevo_idioma
+            
+            # Guardar en el JSON
+            path = os.path.join(self.amazona.carpeta_user, "user.json")
+            data = {}
+            if os.path.isfile(path):
+                try:
+                    with open(path, 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                except: pass
+            
+            data["idioma"] = nuevo_idioma
+            try:
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(data, f, indent=4, ensure_ascii=False)
+            except Exception as e:
+                print(f"⚠️ Error guardando idioma: {e}")
+
+        
+        
+        # Aplicar el idioma a la UI
+        self.aplicar_idioma()
+
+        if self.amazona and getattr(self.amazona, 'usuario', None):
+                    try:
+                        self.actualizar_saludo(self.amazona.saludo_dinamico())
+                    except:
+                        pass
+
+
+
+    def aplicar_idioma(self):
+        """Actualiza todos los textos de la UI según el idioma guardado."""
+        if not self.amazona: return
+        
+        idioma = getattr(self.amazona, 'idioma', 'es')
+        textos = TR.get(idioma, TR["es"])
+        
+        # 1. Sidebar
+        if hasattr(self, 'sidebar'):
+            for section_id, key in [("dashboard", "sidebar_dashboard"), 
+                                     ("hardware", "sidebar_hardware"),
+                                     ("historial", "sidebar_history"),
+                                     ("config", "sidebar_config"),
+                                     ("about", "sidebar_about")]:
+                if section_id in self.sidebar.nav_buttons:
+                    self.sidebar.nav_buttons[section_id].setText(textos[key])
+        
+        # 2. Breadcrumb
+        title_map = {
+            "dashboard": textos["dashboard_title"],
+            "hardware": textos["hardware_title"],
+            "historial": textos["history_title"],
+            "config": textos["config_system_title"],
+            "about": textos["about_title"]
+        }
+        self.breadcrumb.setText(title_map.get(self.current_section, textos["dashboard_title"]))
+        
+        # 3. Status bar
+        self.status_text.setText(textos["status_active"])
+        
+        # 4. Dashboard - Título de bienvenida
+        if hasattr(self, 'welcome_title_label'):
+            self.welcome_title_label.setText(textos["welcome_title"])
+        
+        # 5. Dashboard - Títulos de tarjetas de versión
+        card_local = self.findChild(QFrame, "modern_card_version_local")
+        if card_local:
+            title = card_local.findChild(QLabel, "card_title_version_local")
+            if title: title.setText(textos["version_local_title"])
+        
+        card_remote = self.findChild(QFrame, "modern_card_version_remota")
+        if card_remote:
+            title = card_remote.findChild(QLabel, "card_title_version_remota")
+            if title: title.setText(textos["version_remote_title"])
+        
+        # 6. Dashboard - Título de IA
+        if hasattr(self, 'ia_card_title_label'):
+            self.ia_card_title_label.setText(textos["ia_card_title"])
+        
+        # 7. Dashboard - Mensaje de AMAZONA (solo si está en estado de espera)
+        if hasattr(self, 'ia_message_label'):
+            if self.ia_message_label.text() in ["Esperando datos del sistema...", "Waiting for system data..."]:
+                self.ia_message_label.setText(textos["msg_waiting"])
+        
+        # 8. Dashboard - Sección de actualización
+        if hasattr(self, 'update_title_label'):
+            self.update_title_label.setText(textos["update_section_title"])
+        if hasattr(self, 'update_desc_label'):
+            self.update_desc_label.setText(textos["update_section_desc"])
+        if hasattr(self, 'btn_update'):
+            self.btn_update.setText(textos["btn_update"])
+        
+        # 9. Hardware
+        if hasattr(self, 'hw_title_label'):
+            self.hw_title_label.setText(textos["hardware_title"])
+        
+        # 10. Historial
+        if hasattr(self, 'hist_title_label'):
+            self.hist_title_label.setText(textos["history_title"])
+        
+        # 11. Configuración
+        if hasattr(self, 'theme_title_label'):
+            self.theme_title_label.setText(textos["config_appearance_title"])
+        if hasattr(self, 'theme_label'):
+            self.theme_label.setText(textos["config_theme_label"])
+        if hasattr(self, 'system_title_label'):
+            self.system_title_label.setText(textos["config_system_title"])
+        if hasattr(self, 'chk_auto_start'):
+            self.chk_auto_start.setText(textos["config_auto_start"])
+        if hasattr(self, 'actions_title_label'):
+            self.actions_title_label.setText(textos["config_actions_title"])
+        if hasattr(self, 'btn_open_folder'):
+            self.btn_open_folder.setText(textos["config_open_folder"])
+        
+        # 12. Acerca de
+        if hasattr(self, 'about_title_label'):
+            self.about_title_label.setText(textos["about_title"])
+        if hasattr(self, 'about_author_label'):
+            self.about_author_label.setText(textos["about_author"])
+        if hasattr(self, 'telemetry_title_label'):
+            self.telemetry_title_label.setText(textos["about_telemetry_title"])
+        if hasattr(self, 'footer_label'):
+            self.footer_label.setText(textos["about_footer"])
+
+        if hasattr(self, 'hardware_data'):
+            self.actualizar_tarjetas_hardware(self.hardware_data)
 
     # def guardar_enlaces(self):
     #     if not self.amazona or not hasattr(self.amazona, 'carpeta_user'): return
@@ -744,14 +1054,16 @@ class MainWindow(QMainWindow):
             except Exception as e:
                 print(f"⚠️ [AUTO-START] No se pudo guardar en JSON: {e}")
 
-    def configurar_auto_inicio(self, activar=True):
+    def configurar_auto_inicio(self, activar=True): 
         """Crea o elimina el acceso directo en la carpeta de Inicio de Windows"""
         try:
-            # Determinar la ruta del ejecutable
+            # ✅ FIX: Usar sys.argv[0] para obtener la ruta REAL del .exe original
             if getattr(sys, 'frozen', False):
-                target_path = sys.executable
+                # Nuitka --onefile: sys.argv[0] es el .exe original del usuario
+                target_path = os.path.realpath(sys.argv[0])
             else:
-                target_path = os.path.abspath(__file__)
+                # VS Code: el script actual
+                target_path = os.path.realpath(sys.argv[0])
             
             # Carpeta de Inicio de Windows (Startup)
             startup_folder = os.path.join(
@@ -761,20 +1073,18 @@ class MainWindow(QMainWindow):
             shortcut_path = os.path.join(startup_folder, 'CELL Updater-S3.lnk')
             
             if activar:
-                # Red Team: Usamos comillas simples dentro del script de PowerShell 
-                # para que los espacios en las rutas no rompan el comando.
+                # Usamos comillas dobles escapadas para rutas con espacios
                 ps_script = f"""
                 $WshShell = New-Object -ComObject WScript.Shell
-                $Shortcut = $WshShell.CreateShortcut('{shortcut_path}')
-                $Shortcut.TargetPath = '{target_path}'
-                $Shortcut.Arguments = '--start-minimized'
-                $Shortcut.WorkingDirectory = '{os.path.dirname(target_path)}'
-                $Shortcut.Description = 'CELL Updater-S3'
+                $Shortcut = $WshShell.CreateShortcut("{shortcut_path}")
+                $Shortcut.TargetPath = "{target_path}"
+                $Shortcut.Arguments = "--start-minimized"
+                $Shortcut.WorkingDirectory = "{os.path.dirname(target_path)}"
+                $Shortcut.Description = "CELL Updater-S3"
                 $Shortcut.Save()
                 """
                 
                 # Ejecutar PowerShell oculto
-                
                 subprocess.run(
                     ['powershell', '-WindowStyle', 'Hidden', '-Command', ps_script], 
                     check=False, capture_output=True
@@ -815,10 +1125,29 @@ class MainWindow(QMainWindow):
     def switch_section(self, section_id):
         self.current_section = section_id
         page_map = {"dashboard": 0, "hardware": 1, "historial": 2, "config": 3, "about": 4}
-        title_map = {"dashboard": "Dashboard / Overview", "hardware": "Hardware del Sistema", "historial": "Historial de Actividad", "config": "Configuración", "about": "Acerca de CELL Updater-S3"}
         self.page_stack.setCurrentIndex(page_map.get(section_id, 0))
-        self.breadcrumb.setText(title_map.get(section_id, "Dashboard"))
-
+        
+        # ✅ Ahora usa el idioma actual en lugar de textos hardcodeados
+        if self.amazona:
+            idioma = getattr(self.amazona, 'idioma', 'es')
+            textos = TR.get(idioma, TR["es"])
+            title_map = {
+                "dashboard": textos["dashboard_title"],
+                "hardware": textos["hardware_title"],
+                "historial": textos["history_title"],
+                "config": textos["config_system_title"],
+                "about": textos["about_title"]
+            }
+        else:
+            title_map = {
+                "dashboard": "Dashboard / Overview",
+                "hardware": "Hardware del Sistema",
+                "historial": "Historial de Actividad",
+                "config": "Configuración",
+                "about": "Acerca de CELL Updater-S3"
+            }
+        
+        self.breadcrumb.setText(title_map.get(section_id, "Dashboard / Overview"))
     def init_amazona_background(self):
         self.status_label.setText("Inicializando núcleo AMAZONA...")
         if AMAZONA_AVAILABLE:
@@ -954,6 +1283,10 @@ class MainWindow(QMainWindow):
                 # RESTO DE LA INICIALIZACIÓN
                 # ==========================================
                 self.amazona.Detector_Hardware()
+                self.amazona.Consultar_Release_GitHub()
+                
+                #QTimer.singleShot(500, lambda: self.amazona.Consultar_Release_GitHub() if self.amazona else None)
+                self.update_ui_light()
                 
                 
                 self.status_label.setText("Sistema listo.")
@@ -988,6 +1321,8 @@ class MainWindow(QMainWindow):
                     # ✅ 2. ACTIVADOR DEL TIMER DE FONDO (Aquí está la magia)
                     # Inicia el ciclo de 2 horas automáticamente al abrir el programa
                 self.amazona.Mecanismo_Buscador_Binarios_Timer(intervalo_horas=2)
+                # self.amazona.Mecanismo_Buscador_Binarios_Timer(intervalo_horas=2)  # Comentada
+                #QTimer.singleShot(1000, lambda: self.amazona.Mecanismo_Buscador_Binarios_Timer(intervalo_horas=2) if self.amazona else None)
                     
                 #self._log_ui("✅ Sistema iniciado. Monitor de actualizaciones en segundo plano activo (cada 2h).")
                      
@@ -1019,103 +1354,103 @@ class MainWindow(QMainWindow):
         if hasattr(self, 'history_text'):
             self.history_text.append(f"[NOTIFICACIÓN] {titulo}: {mensaje}")
 
-    def configurar_auto_inicio(self, activar=True):
-        """Crea o elimina el acceso directo en la carpeta de Inicio de Windows"""
-        try:
-            if getattr(sys, 'frozen', False):
-                exe_path = sys.executable
-            else:
-                exe_path = os.path.abspath(__file__)
+    # def configurar_auto_inicio(self, activar=True):
+    #     """Crea o elimina el acceso directo en la carpeta de Inicio de Windows"""
+    #     try:
+    #         if getattr(sys, 'frozen', False):
+    #             exe_path = sys.executable
+    #         else:
+    #             exe_path = os.path.abspath(__file__)
             
-            # Carpeta de Inicio de Windows
-            startup_folder = os.path.join(
-                os.getenv('APPDATA'), 
-                'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup'
-            )
-            shortcut_path = os.path.join(startup_folder, 'CELL Updater-S3.lnk')
+    #         # Carpeta de Inicio de Windows
+    #         startup_folder = os.path.join(
+    #             os.getenv('APPDATA'), 
+    #             'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup'
+    #         )
+    #         shortcut_path = os.path.join(startup_folder, 'CELL Updater-S3.lnk')
             
-            print(f"🔧 [AUTO-START] Carpeta Startup: {startup_folder}")
-            print(f"🔧 [AUTO-START] Ruta del acceso directo: {shortcut_path}")
-            print(f"🔧 [AUTO-START] Modo: {'ACTIVAR' if activar else 'DESACTIVAR'}")
+    #         print(f"🔧 [AUTO-START] Carpeta Startup: {startup_folder}")
+    #         print(f"🔧 [AUTO-START] Ruta del acceso directo: {shortcut_path}")
+    #         print(f"🔧 [AUTO-START] Modo: {'ACTIVAR' if activar else 'DESACTIVAR'}")
             
-            if activar:
-                # Método 1: Usar win32com si está disponible
-                try:
+    #         if activar:
+    #             # Método 1: Usar win32com si está disponible
+    #             try:
                     
-                    shell = win32com.client.Dispatch("WScript.Shell")
-                    shortcut = shell.CreateShortCut(shortcut_path)
-                    shortcut.Targetpath = exe_path
-                    shortcut.Arguments = "--start-minimized"
-                    shortcut.WorkingDirectory = os.path.dirname(exe_path)
-                    shortcut.Description = "CELL Updater-S3"
-                    shortcut.save()
-                    print(f"✅ [AUTO-START] Acceso directo creado con win32com")
-                except ImportError:
-                    # Método 2: Usar subprocess con PowerShell
+    #                 shell = win32com.client.Dispatch("WScript.Shell")
+    #                 shortcut = shell.CreateShortCut(shortcut_path)
+    #                 shortcut.Targetpath = exe_path
+    #                 shortcut.Arguments = "--start-minimized"
+    #                 shortcut.WorkingDirectory = os.path.dirname(exe_path)
+    #                 shortcut.Description = "CELL Updater-S3"
+    #                 shortcut.save()
+    #                 print(f"✅ [AUTO-START] Acceso directo creado con win32com")
+    #             except ImportError:
+    #                 # Método 2: Usar subprocess con PowerShell
                     
-                    ps_script = f'''
-                    $WshShell = New-Object -comObject WScript.Shell
-                    $Shortcut = $WshShell.CreateShortcut("{shortcut_path}")
-                    $Shortcut.TargetPath = "{exe_path}"
-                    $Shortcut.Arguments = "--start-minimized"
-                    $Shortcut.WorkingDirectory = "{os.path.dirname(exe_path)}"
-                    $Shortcut.Description = "CELL Updater-S3"
-                    $Shortcut.Save()
-                    '''
+    #                 ps_script = f'''
+    #                 $WshShell = New-Object -comObject WScript.Shell
+    #                 $Shortcut = $WshShell.CreateShortcut("{shortcut_path}")
+    #                 $Shortcut.TargetPath = "{exe_path}"
+    #                 $Shortcut.Arguments = "--start-minimized"
+    #                 $Shortcut.WorkingDirectory = "{os.path.dirname(exe_path)}"
+    #                 $Shortcut.Description = "CELL Updater-S3"
+    #                 $Shortcut.Save()
+    #                 '''
                     
-                    resultado = subprocess.run(
-                        ['powershell', '-ExecutionPolicy', 'Bypass', '-Command', ps_script], 
-                        capture_output=True, 
-                        text=True
-                    )
+    #                 resultado = subprocess.run(
+    #                     ['powershell', '-ExecutionPolicy', 'Bypass', '-Command', ps_script], 
+    #                     capture_output=True, 
+    #                     text=True
+    #                 )
                     
-                    if resultado.returncode != 0:
-                        print(f"⚠️ [AUTO-START] PowerShell falló: {resultado.stderr}")
-                    else:
-                        print(f"✅ [AUTO-START] Acceso directo creado con PowerShell")
+    #                 if resultado.returncode != 0:
+    #                     print(f"⚠️ [AUTO-START] PowerShell falló: {resultado.stderr}")
+    #                 else:
+    #                     print(f"✅ [AUTO-START] Acceso directo creado con PowerShell")
                 
-                # Verificar si se creó
-                if os.path.exists(shortcut_path):
-                    print(f"✅ [AUTO-START] Verificado: acceso directo existe")
-                    QMessageBox.information(
-                        self, 
-                        "Auto-inicio activado", 
-                        "El programa se iniciará automáticamente con Windows (en bandeja)."
-                    )
-                    return True
-                else:
-                    print(f"❌ [AUTO-START] ERROR: El acceso directo NO se creó")
-                    QMessageBox.warning(
-                        self, 
-                        "Error", 
-                        "No se pudo crear el acceso directo. Verifica permisos de administrador."
-                    )
-                    return False
-            else:
-                # Eliminar acceso directo
-                if os.path.exists(shortcut_path):
-                    os.remove(shortcut_path)
-                    print(f"✅ [AUTO-START] Acceso directo eliminado")
-                    QMessageBox.information(
-                        self, 
-                        "Auto-inicio desactivado", 
-                        "El programa ya no se iniciará automáticamente con Windows."
-                    )
-                else:
-                    print(f"ℹ️ [AUTO-START] No existía acceso directo para eliminar")
-                    QMessageBox.information(
-                        self, 
-                        "Auto-inicio", 
-                        "Ya estaba desactivado."
-                    )
-                return True
+    #             # Verificar si se creó
+    #             if os.path.exists(shortcut_path):
+    #                 print(f"✅ [AUTO-START] Verificado: acceso directo existe")
+    #                 QMessageBox.information(
+    #                     self, 
+    #                     "Auto-inicio activado", 
+    #                     "El programa se iniciará automáticamente con Windows (en bandeja)."
+    #                 )
+    #                 return True
+    #             else:
+    #                 print(f"❌ [AUTO-START] ERROR: El acceso directo NO se creó")
+    #                 QMessageBox.warning(
+    #                     self, 
+    #                     "Error", 
+    #                     "No se pudo crear el acceso directo. Verifica permisos de administrador."
+    #                 )
+    #                 return False
+    #         else:
+    #             # Eliminar acceso directo
+    #             if os.path.exists(shortcut_path):
+    #                 os.remove(shortcut_path)
+    #                 print(f"✅ [AUTO-START] Acceso directo eliminado")
+    #                 QMessageBox.information(
+    #                     self, 
+    #                     "Auto-inicio desactivado", 
+    #                     "El programa ya no se iniciará automáticamente con Windows."
+    #                 )
+    #             else:
+    #                 print(f"ℹ️ [AUTO-START] No existía acceso directo para eliminar")
+    #                 QMessageBox.information(
+    #                     self, 
+    #                     "Auto-inicio", 
+    #                     "Ya estaba desactivado."
+    #                 )
+    #             return True
                 
-        except Exception as e: 
-            print(f"❌ [AUTO-START] Error: {e}")
+    #     except Exception as e: 
+    #         print(f"❌ [AUTO-START] Error: {e}")
             
-            traceback.print_exc()
-            QMessageBox.critical(self, "Error", f"No se pudo configurar:\n{str(e)}")
-            return False
+    #         traceback.print_exc()
+    #         QMessageBox.critical(self, "Error", f"No se pudo configurar:\n{str(e)}")
+    #         return False
 
     def cargar_historial_real(self):
         if not hasattr(self, 'history_text'): return
@@ -1232,7 +1567,8 @@ class MainWindow(QMainWindow):
             return
         try:
             self.amazona.Conectar_internet()
-            self.amazona.Consultar_Release_GitHub()
+            self.amazona.Consultar_Release_GitHub()  # Comentada
+            #QTimer.singleShot(500, lambda: self.amazona.Consultar_Release_GitHub() if self.amazona else None)
             version_local = getattr(self.amazona, 'version_local', '0')
             version_remota = getattr(self.amazona, 'Version_Nube_GitHub', '0')
             
@@ -1398,20 +1734,36 @@ class MainWindow(QMainWindow):
         self.cargar_historial_real()
 
     def actualizar_tarjetas_hardware(self, datos):
+        # ✅ Guardar los datos para poder refrescarlos al cambiar idioma
+        self.hardware_data = datos
+        
         hw_label = self.findChild(QLabel, "hardware_display")
-        if hw_label:
-            gpu_texto = datos.get('gpu', 'No detectada')
-            if datos.get('igpu') and datos['igpu'] != 'No detectada':
-                gpu_texto += f" + iGPU: {datos['igpu']}"
-            
+        if not hw_label or not self.amazona: return
+
+        idioma = getattr(self.amazona, 'idioma', 'es')
+        no_detectada = 'No detectada' if idioma == 'es' else 'Not detected'
+        desconocido = 'Desconocido' if idioma == 'es' else 'Unknown'
+
+        gpu_texto = datos.get('gpu', no_detectada)
+        if datos.get('igpu') and datos['igpu'] != no_detectada:
+            gpu_texto += f" + iGPU: {datos['igpu']}"
+
+        if idioma == 'en':
             hw_label.setText(
-                f"Procesador: {datos.get('cpu', 'Desconocido')}\n"
+                f"Processor: {datos.get('cpu', desconocido)}\n"
+                f"RAM: {datos.get('ram_total', '0.0')} GB ({datos.get('ram_uso', '0')}% in use)\n"
+                f"Dedicated GPU: {gpu_texto}\n"
+                f"Storage: {datos.get('almacenamiento_usado', '0.0')} GB used / {datos.get('almacenamiento_total', '0.0')} GB total\n"
+                f"OS: {datos.get('so', desconocido)}"
+            )
+        else:
+            hw_label.setText(
+                f"Procesador: {datos.get('cpu', desconocido)}\n"
                 f"RAM: {datos.get('ram_total', '0.0')} GB ({datos.get('ram_uso', '0')}% en uso)\n"
                 f"GPU Dedicada: {gpu_texto}\n"
                 f"Almacenamiento: {datos.get('almacenamiento_usado', '0.0')} GB usados / {datos.get('almacenamiento_total', '0.0')} GB totales\n"
-                f"Sistema Operativo: {datos.get('so', 'Desconocido')}"
+                f"Sistema Operativo: {datos.get('so', desconocido)}"
             )
-
     def update_ui_light(self):
         if not self.amazona: return
         try:
@@ -1497,6 +1849,81 @@ class MainWindow(QMainWindow):
             # Notificación de Windows (opcional)
             if self.tray_icon:
                 self.tray_icon.showMessage("Cell Updater-S3", "Actualización automática completada.", QSystemTrayIcon.Information, 3000)
+
+    def mostrar_ventana_changelog(self):
+        if not self.amazona: return
+        version = getattr(self.amazona, 'Version_github_app_CELL', None)
+        changelog = getattr(self.amazona, 'Changelog_CELL_app', "Sin notas de la versión.")
+        
+        if not version:
+            self.amazona.Consultar_release_CELL_Updater()
+            version = getattr(self.amazona, 'Version_github_app_CELL', "Desconocida")
+            changelog = getattr(self.amazona, 'Changelog_CELL_app', changelog)
+
+        dialog = ChangelogDialog(version, changelog, self)
+        dialog.btn_actualizar.clicked.connect(lambda: self.iniciar_actualizacion_app(dialog))
+        dialog.exec_()
+
+    def iniciar_actualizacion_app(self, dialog):
+        dialog.accept()
+        self.status_label.setText("⏳ Descargando actualización de la APP...")
+        def worker_update():
+            exito = self.amazona.Activador_IGNICIÓN_APP()
+            if exito:
+                self.status_label.setText("✅ Actualización iniciada. La app se reiniciará.")
+            else:
+                self.status_label.setText("❌ No se pudo iniciar la actualización.")
+        threading.Thread(target=worker_update, daemon=True).start()
+
+class ChangelogDialog(QDialog):
+    def __init__(self, version_nueva, changelog_texto, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(f"Actualización Disponible: v{version_nueva}")
+        self.resize(550, 450)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint) # Quitar el ? de ayuda
+        
+        # Layout principal
+        layout = QVBoxLayout(self)
+        layout.setSpacing(15)
+        
+        # Título
+        titulo = QLabel(f"🚀 ¡Nueva versión <b>v{version_nueva}</b> disponible!")
+        titulo.setStyleSheet("font-size: 16px; font-weight: bold; color: #f0f6fc; margin-bottom: 10px;")
+        layout.addWidget(titulo)
+        
+        # Texto del Changelog
+        self.texto_changelog = QTextEdit()
+        self.texto_changelog.setReadOnly(True)
+        self.texto_changelog.setMarkdown(changelog_texto) # Usa Markdown para que se vea bonito si GitHub lo manda así
+        self.texto_changelog.setStyleSheet("""
+            QTextEdit {
+                background-color: #161b22; 
+                color: #c9d1d9; 
+                border: 1px solid #30363d; 
+                border-radius: 5px; 
+                padding: 10px; 
+                font-family: Consolas, monospace;
+            }
+        """)
+        layout.addWidget(self.texto_changelog)
+        
+        # Botones
+        botones_layout = QHBoxLayout()
+        botones_layout.addStretch()
+        
+        self.btn_cancelar = QPushButton("Ahora no")
+        self.btn_cancelar.setStyleSheet("padding: 8px 15px; background-color: #21262d; color: #c9d1d9; border: 1px solid #30363d; border-radius: 5px;")
+        
+        self.btn_actualizar = QPushButton("Actualizar ahora")
+        self.btn_actualizar.setStyleSheet("padding: 8px 15px; background-color: #238636; color: white; border: none; border-radius: 5px; font-weight: bold;")
+        
+        botones_layout.addWidget(self.btn_cancelar)
+        botones_layout.addWidget(self.btn_actualizar)
+        layout.addLayout(botones_layout)
+        
+        # Conexiones
+        self.btn_cancelar.clicked.connect(self.reject)
+        # El botón de actualizar lo conectaremos desde afuera
 
 def iniciar_frontend(modo="full"):
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
