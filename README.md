@@ -7,11 +7,9 @@
 
   <h2>Actualiza RPCS3. Entiende exactamente qué cambió.</h2>
 
-  <p>
-    <strong>🇪🇸 Español</strong> · <a href="/SNTKida/CELL-UPDATER-S3/blob/master/README_EN.md">🇺🇸 English</a>
-  </p>
-
-  <hr />
+ <p>
+  <strong>🇪🇸 Español</strong> · <a href="README_EN.md">🇺🇸 English</a>
+</p>
 
   <p>
     <strong>Gestor autónomo de actualizaciones para el emulador RPCS3, impulsado por el agente de IA AMAZONA.</strong><br/>
