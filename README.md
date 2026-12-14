@@ -22,6 +22,7 @@
     <img src="https://img.shields.io/badge/Python-3.14-blue?style=flat-square&logo=python&logoColor=white" alt="Python"/>
     <img src="https://img.shields.io/badge/platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"/>
     <img src="https://img.shields.io/badge/license-GPLv3-green?style=flat-square" alt="License"/>
+    <img src="https://img.shields.io/github/downloads/SNTKida/CELL-UPDATER-S3/total?style=flat-square&label=Downloads&color=0078D6" alt="Downloads"/>
   </p>
 
   <p>
